@@ -44,21 +44,40 @@ document.addEventListener('DOMContentLoaded', function() {
     // Contact Form Handling
     const contactForm = document.getElementById('contactForm');
     if (contactForm) {
-        contactForm.addEventListener('submit', function(e) {
+        contactForm.addEventListener('submit', async function(e) {
             e.preventDefault();
-            
-            // Get form data
-            const formData = new FormData(this);
-            const name = formData.get('name');
-            const email = formData.get('email');
-            const message = formData.get('message');
-            
-            // In a real implementation, this would send data to a server
-            // For now, we'll just show a success message
-            alert(`Thank you, ${name}! Your message has been sent. We'll contact you at ${email} shortly.`);
-            
-            // Reset form
-            this.reset();
+
+            const button = this.querySelector('button[type="submit"]');
+            const status = this.querySelector('.form-status');
+            const showStatus = function(text, isError) {
+                status.textContent = text;
+                status.classList.toggle('error', isError);
+            };
+
+            button.disabled = true;
+            showStatus('Sending…', false);
+
+            try {
+                const response = await fetch('/api/contact', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(Object.fromEntries(new FormData(this)))
+                });
+
+                if (response.ok) {
+                    this.reset();
+                    showStatus("Thank you! Your message has been sent. We'll be in touch shortly.", false);
+                    window._paq?.push(['trackEvent', 'Contact', 'Message sent']);
+                } else if (response.status === 429) {
+                    showStatus('Too many messages just now. Please try again later, or email contact@biglernet.com.', true);
+                } else {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+            } catch {
+                showStatus('Sorry, your message could not be sent. Please email contact@biglernet.com instead.', true);
+            } finally {
+                button.disabled = false;
+            }
         });
     }
 
