@@ -1,4 +1,10 @@
+using BiglerNet.Website;
+
 var builder = WebApplication.CreateBuilder(args);
+
+// The only request body is the contact form.
+builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 32 * 1024);
+builder.AddContactForm();
 
 var app = builder.Build();
 
@@ -18,5 +24,8 @@ app.UseDefaultFiles(new DefaultFilesOptions
     DefaultFileNames = { "index.html" }
 });
 app.UseStaticFiles();
+
+app.UseRateLimiter();
+app.MapContactForm();
 
 app.Run();

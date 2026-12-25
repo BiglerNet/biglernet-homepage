@@ -33,10 +33,15 @@ See `docs/ci-bootstrap.md` for the one-time cluster/secret setup this depends on
 
 ## Architecture
 
-This is a **static website** (HTML/CSS/JS) hosted by a minimal ASP.NET Core 10.0 app that acts purely as a static file server. There is no server-side rendering, no API, and no database.
+This is a **static website** (HTML/CSS/JS) hosted by a minimal ASP.NET Core 10.0 app that acts purely as a static file server. There is no server-side rendering and no database. The one API is `POST /api/contact`.
 
 ### ASP.NET Core host (`src/BiglerNet.Website/`)
-`Program.cs` is intentionally minimal — it only wires up `UseDefaultFiles` (serving `index.html` as the root), `UseStaticFiles`, and a fallback exception handler for production. Static website content (HTML, CSS, JS, images) lives in `src/BiglerNet.Website/wwwroot/`.
+`Program.cs` is intentionally minimal — apart from the contact form (below) it only wires up `UseDefaultFiles` (serving `index.html` as the root), `UseStaticFiles`, and a fallback exception handler for production. Static website content (HTML, CSS, JS, images) lives in `src/BiglerNet.Website/wwwroot/`.
+
+### Contact form and analytics
+- `Contact.cs` handles `POST /api/contact`: validates, rate-limits, and emails the message through the cluster's `mail-relay` (plain SMTP; see `biglernet-private-cloud/platform/mail-relay`). Settings are the `Contact` section (env `Contact__*`).
+- To try it locally, run a mail catcher on port 1025: `docker run --rm -p 1025:1025 -p 8025:8025 axllent/mailpit`.
+- `wwwroot/js/analytics.js` reports to Matomo (site ID 1) on `biglernet.com` / `www.biglernet.com` only.
 
 ### Deployment stack
 - **Container**: Alpine-based `mcr.microsoft.com/dotnet/aspnet:10.0` image, built multi-arch (amd64 + arm64)

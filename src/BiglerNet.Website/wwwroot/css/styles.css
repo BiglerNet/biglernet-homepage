@@ -359,6 +359,25 @@ body {
     border-color: var(--primary-color);
 }
 
+.form-trap {
+    position: absolute;
+    left: -9999px;
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.form-status {
+    margin-top: var(--spacing-sm);
+    font-weight: 600;
+}
+
+.form-status.error {
+    color: var(--primary-color);
+}
+
 /* Footer */
 .footer {
     background-color: var(--text-primary);
